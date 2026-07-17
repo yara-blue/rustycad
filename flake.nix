@@ -15,6 +15,7 @@
     {
       nixpkgs,
       rust-overlay,
+	  ...
     }:
     # TODO use flake parts?
     # https://nixos-and-flakes.thiscute.world/other-usage-of-flakes/outputs

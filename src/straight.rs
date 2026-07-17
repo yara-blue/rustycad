@@ -1,6 +1,5 @@
 use crate::{AnchoredWall, ConnectedWall, FixedWall};
 
-mod array;
 
 pub struct StraightWall;
 
@@ -61,6 +60,18 @@ impl FixedWall for FixedStraightWall {
     }
 
     fn front_left_edge(&self) -> crate::Edge {
+        todo!()
+    }
+
+    fn left_connects_with(self, edge: crate::Edge) -> Self {
+        todo!()
+    }
+
+    fn right_connects_with(self, edge: crate::Edge) -> Self {
+        todo!()
+    }
+
+    fn scad_code(&self) -> String {
         todo!()
     }
 }

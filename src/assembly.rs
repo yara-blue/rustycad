@@ -1,8 +1,15 @@
+mod list_of_fixed;
+
+use crate::assembly::list_of_fixed::ListOfFixed;
 use crate::{AnchoredWall, ConnectedWall, Edge, FixedWall, FloatingWall, Line, Pos};
 
-impl<const N: usize, T: FloatingWall> FloatingWall for [T; N] {
-    type Connected = [T::Connected; N];
-    type Anchored = [T::Anchored; N];
+pub struct ConnectedAssembly<L: ListOfFixed>(L);
+pub struct AnchoredAssembly<L: ListOfFixed>(L);
+pub struct FixedAssembly<L: ListOfFixed>(L);
+
+impl<L: ListOfFixed> FloatingWall for L {
+    type Connected = ConnectedAssembly<L>;
+    type Anchored = AnchoredAssembly<L>;
 
     fn front_left_bottom_at(self, pos: Pos) -> Self::Anchored {
         todo!()
@@ -21,8 +28,8 @@ impl<const N: usize, T: FloatingWall> FloatingWall for [T; N] {
     }
 }
 
-impl<const N: usize, T: ConnectedWall> ConnectedWall for [T; N] {
-    type Fixed = [T::Fixed; N];
+impl<L: ListOfFixed> ConnectedWall for ConnectedAssembly<L> {
+    type Fixed = FixedAssembly<L>;
 
     fn at_absolute_angle(self, degrees: f32) -> Self::Fixed {
         todo!()
@@ -33,15 +40,15 @@ impl<const N: usize, T: ConnectedWall> ConnectedWall for [T; N] {
     }
 }
 
-impl<const N: usize, T: AnchoredWall> AnchoredWall for [T; N] {
-    type Fixed = [T::Fixed; N];
+impl<L: ListOfFixed> AnchoredWall for AnchoredAssembly<L> {
+    type Fixed = FixedAssembly<L>;
 
     fn along(self, line: impl Into<Line>) -> Self::Fixed {
         todo!()
     }
 }
 
-impl<const N: usize, T: FixedWall> FixedWall for [T; N] {
+impl<L: ListOfFixed> FixedWall for FixedAssembly<L> {
     fn rear_left_edge(&self) -> Edge {
         todo!()
     }
@@ -55,6 +62,18 @@ impl<const N: usize, T: FixedWall> FixedWall for [T; N] {
     }
 
     fn front_left_edge(&self) -> Edge {
+        todo!()
+    }
+
+    fn left_connects_with(self, edge: Edge) -> Self {
+        todo!()
+    }
+
+    fn right_connects_with(self, edge: Edge) -> Self {
+        todo!()
+    }
+
+    fn scad_code(&self) -> String {
         todo!()
     }
 }

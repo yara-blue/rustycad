@@ -1,3 +1,6 @@
+#![allow(dead_code, unused_variables)]
+
+mod assembly;
 mod straight;
 
 use std::ops::Add;
@@ -6,7 +9,7 @@ use crate::straight::{
     AnchoredStraightWall, ConnectedStraightWall, FixedStraightWall, StraightWall,
 };
 
-struct Pos {
+pub struct Pos {
     x: f32,
     y: f32,
     z: f32,
@@ -58,9 +61,9 @@ impl Cube for StraightWall {
     }
 }
 
-struct Edge(Line);
+pub struct Edge(Line);
 
-struct Line {
+pub struct Line {
     start: Pos,
     end: Pos,
 }
@@ -87,7 +90,7 @@ impl From<Axis> for Line {
     }
 }
 
-trait FloatingWall {
+pub trait FloatingWall {
     type Connected: ConnectedWall;
     type Anchored: AnchoredWall;
     // TODO all the others (front/back, left/right, bottom/top)
@@ -97,82 +100,47 @@ trait FloatingWall {
     fn front_left_bottom_at(self, pos: Pos) -> Self::Anchored;
     fn rear_right_bottom_at(self, pos: Pos) -> Self::Anchored;
 
-    /// Build a wall as in many games (like sims) by connecting
-    /// it to a previous one. Connects the left side of this wall
-    /// (as looking out from it)
-    ///
-    /// # Diagroms
-    /// wall we connect to: `____`
-    /// our wall: `\`
-    ///   
-    /// left connected:
-    /// ```txt
-    /// ____________  <- left corner as seen looking
-    ///             \    along the new wall (self).
-    /// _________    \   Note the edge is in the outer
-    ///          \    \  corner in this example.
-    ///           \    \
-    /// ```
-    ///
-    /// right connected (bad as you can see):
-    /// ```txt       
-    /// _________
-    ///          \    \
-    /// _________ \    \
-    ///            \    \
-    /// ```
+    #[doc = include_str!("connects_doc.md")]
     fn left_connects_with(self, edge: Edge) -> Self::Connected;
-    /// See [`left_connects_with`]
+    #[doc = include_str!("connects_doc.md")]
     fn right_connects_with(self, edge: Edge) -> Self::Connected;
 }
 
 /// A wall with defined dimensions that has a corner anchored on some
 /// point (usually the corner of another wall).
-trait AnchoredWall {
+pub trait AnchoredWall {
     type Fixed: FixedWall;
     fn along(self, line: impl Into<Line>) -> Self::Fixed;
 }
 
 /// A wall connected to another leaving only the angle
 /// around the connection undefined
-trait ConnectedWall {
+pub trait ConnectedWall {
     /// Fully positioned wall, has fixed:
     /// - orientation
     /// - dimensions
     /// - position
     type Fixed: FixedWall;
-    /// Angle relative to the origin
-    ///
-    /// Example with `===` the wall this connects to
-    /// and --- this wall.
-    /// ```md
-    ///    =======          |
-    ///        0°|      180°|
-    ///          |   ========
-    /// ```
+    #[doc = include_str!("abs_angle_docs.md")]
     fn at_absolute_angle(self, degrees: f32) -> Self::Fixed;
-    /// Angle relative to the center-line of the wall
-    /// this one connects to
-    ///
-    /// Note: A turn to the right is positive, left is negative
-    ///
-    /// Example with `===` the wall this connects to
-    /// and --- this wall.
-    /// ```md
-    ///    =======          |
-    ///       90°|      -90°|
-    ///          |   ========
-    /// ```
+    #[doc = include_str!("rel_angle_docs.md")]
     fn at_relative_angle(self, degrees: f32) -> Self::Fixed;
 }
 
-trait FixedWall {
+pub trait FixedWall {
     /// The edge farthest in the +y (rear) direction that is also
     /// the most to the left (x-)
     fn rear_left_edge(&self) -> Edge;
     fn rear_right_edge(&self) -> Edge;
     fn front_right_edge(&self) -> Edge;
     fn front_left_edge(&self) -> Edge;
+
+    #[doc = include_str!("connects_doc.md")]
+    fn left_connects_with(self, edge: Edge) -> Self;
+    #[doc = include_str!("connects_doc.md")]
+    fn right_connects_with(self, edge: Edge) -> Self;
+
+    fn scad_code(&self) -> String;
 }
 
 impl FloatingWall for StraightWall {
@@ -225,19 +193,17 @@ fn erker() -> [FixedStraightWall; 4] {
     [left, left_middle, right_middle, right]
 }
 
-fn main() {
-    let house_front_left_bottom = Pos::ORIGIN + Y(300);
-
+fn fundament() -> impl FixedWall {
     let left = StraightWall::new()
         .length(10_000)
         .width(20)
         .height(30)
-        .front_left_bottom_at(house_front_left_bottom)
+        .front_left_bottom_at(Pos::ORIGIN) // we move it later
         .along(Axis::PosY);
 
-    erker()
-    .left_connects_with(left.front_right_edge())
-    .at_absolute_angle(0.0);
+    let erker = erker()
+        .left_connects_with(left.front_right_edge())
+        .at_absolute_angle(0.0);
 
     let rear = StraightWall::new()
         .length(5000)
@@ -253,17 +219,15 @@ fn main() {
         .right_connects_with(rear.rear_right_edge())
         .at_relative_angle(90.0);
 
-    draw((left, erker, rear, right));
+    let house_front_left_bottom = Pos::ORIGIN + Y(300);
+    (left, rear, right, erker)
+        .front_left_bottom_at(house_front_left_bottom)
+        .along(Axis::PosY)
 }
 
-// this will be defined by some macro or something, see the trick
-// used in Rodio experiments for neat mixed/queued APIs 
-pub fn draw<A: FixedWall, B: FixedWall, C: FixedWall, D: FixedWall>(items: (A,B,C,D)) {
-    todo!()
-    // items.0.draw()
-    // items.1.draw()
-    // items.2.draw()
-    // items.3.draw()
+fn main() {
+    let code = fundament().scad_code();
+    println!("code: {code}");
 }
 
 fn erker_left() -> StraightWall {
