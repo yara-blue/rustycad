@@ -74,6 +74,12 @@ impl<L: ListOfFixed> FixedWall for FixedAssembly<L> {
     }
 
     fn scad_code(&self) -> String {
-        todo!()
+        let mut res = String::new();
+        for i in 0..self.0.len() {
+            res += "\n";
+            res += &self.0.scad_code(i);
+        }
+
+        res
     }
 }

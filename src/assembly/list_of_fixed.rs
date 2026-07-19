@@ -17,7 +17,7 @@ pub trait ListOfFixed {
 
 impl<const N: usize, S: FixedWall> ListOfFixed for [S; N] {
     fn len(&self) -> usize {
-        todo!()
+        N
     }
 
     fn rear_left_edge(&self, idx: usize) -> Edge {
@@ -51,7 +51,7 @@ impl<const N: usize, S: FixedWall> ListOfFixed for [S; N] {
 
 impl<W: FixedWall> ListOfFixed for Vec<W> {
     fn len(&self) -> usize {
-        todo!()
+        self.len()
     }
 
     fn rear_left_edge(&self, idx: usize) -> Edge {
@@ -79,7 +79,7 @@ impl<W: FixedWall> ListOfFixed for Vec<W> {
     }
 
     fn scad_code(&self, idx: usize) -> String {
-        todo!()
+        self[idx].scad_code()
     }
 }
 
@@ -120,7 +120,10 @@ macro_rules! tuple_impl {
             }
 
             fn scad_code(&self, idx: usize) -> String {
-                todo!()
+                match idx {
+                    $($count => self.$count.scad_code(),)*
+                    _ => unreachable!(),
+                }
             }
         } // impl trait
     } // transcriber
