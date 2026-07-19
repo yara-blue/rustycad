@@ -19,6 +19,11 @@ impl Pos {
         y: 0.,
         z: 0.,
     };
+
+    pub fn back(mut self, distance: usize) -> Self {
+        self.y += distance as f32;
+        self
+    }
 }
 
 struct Shift {
