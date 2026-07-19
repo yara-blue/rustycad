@@ -103,7 +103,7 @@ impl AnchoredWall for AnchoredStraightWall {
         Self::Fixed {
             dimensions: self.dimensions,
             pos: todo!(),
-
+            orientation: todo!(),
         }
     }
 }

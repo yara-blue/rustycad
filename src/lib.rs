@@ -5,7 +5,7 @@ mod straight;
 
 use std::ops::Add;
 
-use crate::straight::StraightWall;
+pub use crate::straight::StraightWall;
 
 pub struct Pos {
     x: f32,
@@ -14,7 +14,7 @@ pub struct Pos {
 }
 
 impl Pos {
-    const ORIGIN: Self = Self {
+    pub const ORIGIN: Self = Self {
         x: 0.,
         y: 0.,
         z: 0.,
@@ -66,7 +66,7 @@ pub struct Line {
     end: Pos,
 }
 
-enum Axis {
+pub enum Axis {
     PosX,
     PosY,
     PosZ,
