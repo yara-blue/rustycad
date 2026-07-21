@@ -1,11 +1,14 @@
 #![allow(dead_code, unused_variables)]
 
-mod assembly;
+// mod assembly;
 mod straight;
 
 use std::ops::Add;
 
 pub use crate::straight::StraightWall;
+
+pub struct No;
+pub struct Yes;
 
 pub struct Pos {
     x: f32,
@@ -80,6 +83,36 @@ pub enum Axis {
     NegZ,
 }
 
+impl FixedWall for Axis {
+    fn rear_left_edge(&self) -> Edge {
+        todo!()
+    }
+
+    fn rear_right_edge(&self) -> Edge {
+        todo!()
+    }
+
+    fn front_right_edge(&self) -> Edge {
+        todo!()
+    }
+
+    fn front_left_edge(&self) -> Edge {
+        todo!()
+    }
+
+    fn left_connects_with(&mut self, edge: Edge) {
+        todo!()
+    }
+
+    fn right_connects_with(&mut self, edge: Edge) {
+        todo!()
+    }
+
+    fn scad_code(&self) -> String {
+        todo!()
+    }
+}
+
 impl From<Axis> for Line {
     fn from(axis: Axis) -> Self {
         match axis {
@@ -103,10 +136,13 @@ pub trait FloatingWall {
     fn front_left_bottom_at(self, pos: Pos) -> Self::Anchored;
     fn rear_right_bottom_at(self, pos: Pos) -> Self::Anchored;
 
-    #[doc = include_str!("connects_doc.md")]
-    fn left_connects_with(self, edge: Edge) -> Self::Connected;
-    #[doc = include_str!("connects_doc.md")]
-    fn right_connects_with(self, edge: Edge) -> Self::Connected;
+    /// Connects to the end of what is passed in. 
+    /// This defaults to the side that was not yet connected which is usually a good 
+    /// guess however since a wall has two sides that might be wrong. 
+    ///
+    /// In that case use one of the methods provided by `Self::Connected` to 
+    /// determine which side to connect to.
+    fn connects_with(self, wall: &(impl FixedWall + Clone + 'static)) -> Self::Connected;
 }
 
 /// A wall with defined dimensions that has a corner anchored on some
@@ -139,9 +175,9 @@ pub trait FixedWall {
     fn front_left_edge(&self) -> Edge;
 
     #[doc = include_str!("connects_doc.md")]
-    fn left_connects_with(self, edge: Edge) -> Self;
+    fn left_connects_with(&mut self, edge: Edge);
     #[doc = include_str!("connects_doc.md")]
-    fn right_connects_with(self, edge: Edge) -> Self;
+    fn right_connects_with(&mut self, edge: Edge);
 
     fn scad_code(&self) -> String;
 }

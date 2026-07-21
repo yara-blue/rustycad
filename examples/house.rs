@@ -8,28 +8,31 @@ const HEIGHT_FLOOR0: usize = 2630 + 100; //mm
 const DEPTH_FRONT_GARDEN: usize = 4800; //mm
 
 mod foundation {
-    use rustycad::StraightWall;
+    use rustycad::{No, StraightWall, Yes};
 
     pub const WIDTH: usize = 220;
     pub const HEIGHT: usize = 500; // unsure
-    pub fn wall(len: usize) -> StraightWall {
-        StraightWall::new().length(len).width(WIDTH).height(HEIGHT)
+    pub fn wall() -> StraightWall<No, Yes, Yes> {
+        StraightWall::new().width(WIDTH).height(HEIGHT)
     }
 }
 
 fn erker(edge: Edge) -> [impl FixedWall; 4] {
-    let left = foundation::wall(720)
-        .left_connects_with(edge)
+    let left = foundation::wall()
+        .short_side(unknown(720))
+        .connects_with(&Axis::PosX)
         .at_relative_angle(-50.0);
-    // TODO design, binnenmaat vs buitenmaat abstractie?
-    let left_middle = foundation::wall(1060)
-        .right_connects_with(left.front_right_edge())
+    let left_middle = foundation::wall()
+        .short_side(unknown(1060))
+        .connects_with(&left)
         .at_relative_angle(180. - 45.0);
-    let right_middle = foundation::wall(1060)
-        .right_connects_with(left_middle.front_right_edge())
+    let right_middle = foundation::wall()
+        .short_side(1060)
+        .connects_with(&left_middle)
         .at_relative_angle(-23.0);
-    let right = foundation::wall(720)
-        .right_connects_with(right_middle.front_right_edge())
+    let right = foundation::wall()
+        .short_side(720)
+        .connects_with(&right_middle)
         .at_relative_angle(-45.0);
 
     [left, left_middle, right_middle, right]

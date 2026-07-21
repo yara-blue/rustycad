@@ -1,35 +1,71 @@
-use crate::{AnchoredWall, ConnectedWall, Edge, FixedWall, FloatingWall, Pos};
+use std::marker::PhantomData;
 
-pub struct StraightWall {
+use crate::{AnchoredWall, ConnectedWall, Edge, FixedWall, FloatingWall, No, Pos, Yes};
+
+enum Length {
+    /// The shortest length you could measure the wall as.
+    /// This is usually the inside length
+    Shortest(usize),
+    /// The longest length you could measure the wall as.
+    /// This is usually the outside length
+    Longest(usize),
+}
+
+pub struct StraightWall<LenSet = Yes, WidthSet = Yes, HeightSet = Yes> {
     // mm
-    length: usize,
+    length: Length,
     // mm
     width: usize,
     // mm
     height: usize,
+
+    phantom_len_set: PhantomData<LenSet>,
+    phantom_width_set: PhantomData<WidthSet>,
+    phantom_height_set: PhantomData<HeightSet>,
 }
 
-impl StraightWall {
-    pub fn new() -> Self {
-        Self {
-            length: 1000,
+
+impl StraightWall<No, No, No> {
+    pub fn new() -> StraightWall<No, No, No> {
+        StraightWall {
+            length: Length::Longest(1000),
             width: 1000,
             height: 1000,
+
+            phantom_len_set: PhantomData,
+            phantom_width_set: PhantomData,
+            phantom_height_set: PhantomData,
         }
     }
-    pub fn length(mut self, length: usize) -> Self {
-        self.length = length;
-        self
+}
+
+impl<LenSet, WidthSet, HeightSet> StraightWall<LenSet, WidthSet, HeightSet> {
+    pub fn short_side(self, length: usize) -> StraightWall<Yes, WidthSet, HeightSet> {
+        StraightWall::<Yes, WidthSet, HeightSet> {
+            length: Length::Shortest(length),
+            ..unsafe { std::mem::transmute(self) }
+        }
     }
 
-    pub fn width(mut self, width: usize) -> Self {
-        self.width = width;
-        self
+    pub fn long_side(self, length: usize) -> StraightWall<Yes, WidthSet, HeightSet> {
+        StraightWall::<Yes, WidthSet, HeightSet> {
+            length: Length::Longest(length),
+            ..unsafe { std::mem::transmute(self) }
+        }
     }
 
-    pub fn height(mut self, height: usize) -> Self {
-        self.height = height;
-        self
+    pub fn width(self, width: usize) -> StraightWall<LenSet, Yes, HeightSet> {
+        StraightWall::<LenSet, Yes, HeightSet> {
+            width: width,
+            ..unsafe { std::mem::transmute(self) }
+        }
+    }
+
+    pub fn height(self, height: usize) -> StraightWall<LenSet, WidthSet, Yes> {
+        StraightWall::<LenSet, WidthSet, Yes> {
+            height: height,
+            ..unsafe { std::mem::transmute(self) }
+        }
     }
 }
 
@@ -49,23 +85,17 @@ impl FloatingWall for StraightWall {
         todo!()
     }
 
-    fn left_connects_with(self, edge: Edge) -> Self::Connected {
+    fn connects_with(self, wall: &(impl FixedWall + Clone + 'static)) -> Self::Connected {
         Self::Connected {
             dimensions: self,
-            connected_side: ConnectedSide::Left,
-            connected_to: edge,
+            connected_to: Box::new(wall.clone()),
         }
-    }
-
-    fn right_connects_with(self, edge: Edge) -> Self::Connected {
-        todo!()
     }
 }
 
 pub struct ConnectedStraightWall {
-    dimensions: StraightWall,
-    connected_side: ConnectedSide,
-    connected_to: Edge,
+    dimensions: StraightWall<Yes, Yes, Yes>,
+    connected_to: Box<dyn FixedWall>,
 }
 
 enum ConnectedSide {

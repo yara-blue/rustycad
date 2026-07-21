@@ -1,3 +1,6 @@
+/// An assembly is a collection of fixed walls (need not be connected) that is 
+/// conceptually treated as a single wall. That is we pretend it has two sides.
+
 mod list_of_fixed;
 
 use crate::assembly::list_of_fixed::ListOfFixed;
